@@ -8,6 +8,7 @@ import Architecture from './pages/Architecture';
 import Troubleshooting from './pages/Troubleshooting';
 import './styles/global.scss';
 import Apis from './pages/Apis';
+import NotFound from './pages/NotFound';
 import { ChatBot } from 'dissu-talks/src/components/ChatBot';
 
 const App: React.FC = () => {
@@ -16,14 +17,15 @@ const App: React.FC = () => {
     <AuthProvider>
       <Router>
         <div className="app">
+          <a href="#main" className="skip-link">Skip to content</a>
           <Header />
-          <main>
+          <main id="main">
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/apis" element={<Apis />} />
               <Route path="/architecture" element={<Architecture />} />
               <Route path="/troubleshooting" element={<Troubleshooting />} />
-              <Route path="*" element={<div className="container"><h1>Page Not Found</h1></div>} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
           <Footer />
@@ -76,8 +78,8 @@ const App: React.FC = () => {
         responseType="formal"
         position="bottom-right"
         welcomeMessage="Welcome! How may I help?"
-        styling={{ widgetColor: "#4a6cf7", textColor: "#ffffff" }}
-        theme="light"
+        styling={{ widgetColor: "#6d8bff", textColor: "#ffffff" }}
+        theme="dark"
         placeholderText="Ask your question..."
       />
     </>

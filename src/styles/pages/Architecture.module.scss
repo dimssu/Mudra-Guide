@@ -1,172 +1,219 @@
-.architecturePage {
-  padding: $spacing-xl 0;
-}
+.page { overflow-x: clip; }
 
-.hero {
+.head {
+  position: relative;
+  overflow: hidden;
+  padding: 4rem 0 3rem;
+  border-bottom: 1px solid var(--hairline);
+}
+.headInner {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); margin: 1.2rem 0 1rem; }
+}
+.sub { font-size: 1.1rem; color: var(--text-3); max-width: 56ch; }
+
+.section { padding: 5rem 0; }
+
+.sectionHead {
+  max-width: 640px;
+  margin: 0 auto 3rem;
   text-align: center;
-  margin-bottom: $spacing-xxl;
-  
-  h1 {
-    font-size: 2.5rem;
-    margin-bottom: $spacing-md;
-    color: $gray-900;
-  }
+  h2 { font-size: clamp(1.7rem, 3.8vw, 2.4rem); margin-bottom: 0.8rem; }
+  p { color: var(--text-3); font-size: 1.05rem; }
 }
 
-.subtitle {
-  font-size: $font-size-lg;
-  color: $gray-600;
-  max-width: 700px;
-  margin: 0 auto;
-}
-
-.architectureDiagram {
-  margin: $spacing-lg 0 $spacing-xl;
-  text-align: center;
-  
-  img {
-    max-width: 100%;
-    height: auto;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-    border-radius: $border-radius;
-  }
-}
-
-.componentsGrid {
+/* ── Topology ─────────────────────────────────────────────── */
+.topology {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: $spacing-lg;
-  margin: $spacing-lg 0;
-}
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 2.5rem 2rem;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(600px 200px at 50% 0%, rgba(74, 108, 247, 0.08), transparent 70%),
+    var(--surface);
 
-.componentCard {
-  background-color: $white;
-  border-radius: $border-radius;
-  padding: $spacing-lg;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-  border-left: 4px solid $primary-color;
-  
-  h3 {
-    color: $primary-color;
-    margin-bottom: $spacing-sm;
-  }
-  
-  p {
-    color: $gray-700;
-    margin-bottom: 0;
+  @media (max-width: $breakpoint-md) {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 2rem 1.2rem;
   }
 }
 
-.flowSteps {
-  margin: $spacing-lg 0;
+.tier { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }
+
+.tierLabel {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
 }
 
-.flowStep {
+.node {
   display: flex;
-  margin-bottom: $spacing-lg;
-  
-  &:last-child {
-    margin-bottom: 0;
-  }
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.3rem;
+  width: 100%;
+  padding: 1.4rem 1rem;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+
+  svg { font-size: 1.7rem; margin-bottom: 0.3rem; }
+  strong { color: var(--text); font-family: var(--font-display); font-size: 1rem; }
+  span { color: var(--text-3); font-size: 0.8rem; }
+}
+.nodeApp svg { color: var(--text-2); }
+.nodeCore {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  box-shadow: 0 0 40px var(--accent-glow);
+  svg { color: var(--accent-bright); }
 }
 
-.flowStepNumber {
+.topoArrow {
+  color: var(--text-faint);
+  font-size: 1.3rem;
+  @media (max-width: $breakpoint-md) { transform: rotate(90deg); justify-self: center; }
+}
+
+.nodeStack { display: flex; flex-direction: column; gap: 0.6rem; width: 100%; }
+.miniNode {
   display: flex;
   align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 0.88rem;
+  font-weight: 500;
+  svg { color: var(--accent-bright); font-size: 1.1rem; }
+}
+
+/* ── Components bento ─────────────────────────────────────── */
+.componentsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.1rem;
+  @media (max-width: $breakpoint-sm) { grid-template-columns: 1fr; }
+}
+.compItem { display: flex; }
+.compFill { width: 100%; }
+.compBody {
+  padding: 1.7rem;
+  h3 { font-size: 1.2rem; margin: 1rem 0 0.5rem; }
+  p { color: var(--text-3); font-size: 0.96rem; margin: 0; }
+}
+.compIcon {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  background-color: $primary-color;
-  color: $white;
-  font-weight: 600;
-  font-size: $font-size-lg;
+  width: 48px; height: 48px;
+  border-radius: var(--r);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  color: var(--accent-bright);
+  font-size: 1.45rem;
+}
+
+/* ── Timeline ─────────────────────────────────────────────── */
+.timeline {
+  position: relative;
+  max-width: 720px;
+  margin: 0 auto;
+  padding-left: 1rem;
+}
+
+.tlTrack, .tlProgress {
+  position: absolute;
+  left: 26px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  border-radius: var(--r-pill);
+}
+.tlTrack { background: var(--border); }
+.tlProgress {
+  background: linear-gradient(180deg, var(--accent), var(--aurora-2));
+  transform-origin: top;
+  box-shadow: 0 0 14px var(--accent-glow);
+}
+
+.tlStep {
+  position: relative;
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  gap: 1.3rem;
+  padding-bottom: 2.4rem;
+  &:last-child { padding-bottom: 0; }
+}
+
+.tlDot {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px; height: 54px;
   border-radius: 50%;
-  margin-right: $spacing-md;
-  flex-shrink: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--accent-line);
+  box-shadow: 0 0 0 6px var(--bg);
+}
+.tlNum {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--accent-bright);
 }
 
-.flowStepContent {
-  h3 {
-    margin-bottom: $spacing-xs;
-    color: $gray-900;
-  }
-  
-  p {
-    color: $gray-700;
-  }
+.tlBody {
+  padding-top: 0.6rem;
+  h3 { font-size: 1.18rem; margin-bottom: 0.4rem; }
+  p { color: var(--text-3); margin: 0; }
 }
 
-.tokenExplanation {
-  background-color: $gray-100;
-  border-radius: $border-radius;
-  padding: $spacing-lg;
-  margin-top: $spacing-lg;
-  
-  h3 {
-    margin-bottom: $spacing-md;
-    color: $gray-900;
-  }
-  
-  ul {
-    list-style-type: none;
-    padding: 0;
-    
-    li {
-      margin-bottom: $spacing-sm;
-      padding-left: $spacing-md;
-      position: relative;
-      
-      &:before {
-        content: "•";
-        position: absolute;
-        left: 0;
-        color: $primary-color;
-        font-weight: bold;
-      }
-      
-      strong {
-        color: $gray-900;
-        font-family: $font-family-code;
-        background-color: $gray-200;
-        padding: 0.1em 0.3em;
-        border-radius: $border-radius-sm;
-        margin-right: $spacing-xs;
-      }
-    }
-  }
+/* ── Security ─────────────────────────────────────────────── */
+.securitySection {
+  border-top: 1px solid var(--hairline);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.012), transparent);
 }
-
 .securityGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: $spacing-lg;
-  margin: $spacing-lg 0;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.1rem;
+  @media (max-width: $breakpoint-sm) { grid-template-columns: 1fr; }
 }
+.secItem {
+  display: flex;
+  gap: 1.1rem;
+  padding: 1.5rem;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: border-color var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+  &:hover { border-color: var(--accent-line); transform: translateY(-3px); }
 
-.securityCard {
-  background-color: $white;
-  border-radius: $border-radius;
-  padding: $spacing-lg;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-  border-top: 4px solid $warning-color;
-  
-  h3 {
-    color: $gray-900;
-    margin-bottom: $spacing-sm;
-  }
-  
-  p {
-    color: $gray-700;
-    margin-bottom: 0;
-  }
+  h3 { font-size: 1.1rem; margin-bottom: 0.4rem; }
+  p { color: var(--text-3); font-size: 0.94rem; margin: 0; }
 }
-
-@media (max-width: $breakpoint-md) {
-  .flowStep {
-    flex-direction: column;
-  }
-  
-  .flowStepNumber {
-    margin-bottom: $spacing-sm;
-  }
-} 
+.secIcon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px; height: 46px;
+  border-radius: var(--r);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  color: var(--accent-bright);
+  font-size: 1.4rem;
+}

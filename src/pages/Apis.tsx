@@ -1,176 +1,219 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { PiCheckBold, PiCopyBold, PiTerminalWindowFill } from 'react-icons/pi';
 import CodeBlock from '@/components/common/CodeBlock';
+import Aurora from '@/components/motion/Aurora';
+import { Reveal } from '@/components/motion/Reveal';
 import styles from '@/styles/pages/Apis.module.scss';
 
-type ApiKey = 'register' | 'login' | 'refresh-token' | 'logout' | 'verify-token';
+const BASE_URL = 'https://mudra.dimssu.com/mudra/auth';
 
-const Apis: React.FC = () => {
-  const [selectedApi, setSelectedApi] = useState<ApiKey>('register');
-  const [copySuccess, setCopySuccess] = useState<string | null>(null);
+type Endpoint = {
+  title: string;
+  method: 'POST';
+  path: string;
+  description: string;
+  request: string;
+  response: string;
+};
 
-  const handleCopy = (text: string, api: string) => {
-    navigator.clipboard.writeText(text)
-      .then(() => {
-        setCopySuccess(api);
-        setTimeout(() => setCopySuccess(null), 2000);
-      })
-      .catch(err => console.error('Failed to copy: ', err));
-  };
-
-  const apiEndpoints = {
-    register: {
-      title: 'Register',
-      description: 'Register a new user account in the Mudra SSO system.',
-      curl: `curl -X POST http://mudra.dimssu.com/mudra/auth/register \\
+const ENDPOINTS: Record<string, Endpoint> = {
+  register: {
+    title: 'Register',
+    method: 'POST',
+    path: '/register',
+    description: 'Create a new user account in the Mudra SSO directory.',
+    request: `curl -X POST ${BASE_URL}/register \\
   -H "Content-Type: application/json" \\
   -d '{
-    "email": "user@example.com",
-    "password": "securePassword123",
-    "firstName": "John",
-    "lastName": "Doe"
-  }'`
-    },
-    login: {
-      title: 'Login',
-      description: 'Authenticate a user and receive access and refresh tokens.',
-      curl: `curl -X POST http://mudra.dimssu.com/mudra/auth/login \\
+    "email": "ava.mehta@northwind.dev",
+    "password": "your-password",
+    "firstName": "Ava",
+    "lastName": "Mehta"
+  }'`,
+    response: `{
+  "id": "usr_7Hd2bQ",
+  "email": "ava.mehta@northwind.dev",
+  "createdAt": "2026-06-17T09:24:11Z"
+}`,
+  },
+  login: {
+    title: 'Login',
+    method: 'POST',
+    path: '/login',
+    description: 'Authenticate a user and receive an access and refresh token pair.',
+    request: `curl -X POST ${BASE_URL}/login \\
   -H "Content-Type: application/json" \\
   -d '{
-    "email": "user@example.com",
-    "password": "securePassword123"
-  }'`
-    },
-    'refresh-token': {
-      title: 'Refresh Token',
-      description: 'Get a new access token using a valid refresh token.',
-      curl: `curl -X POST http://mudra.dimssu.com/mudra/auth/refresh-token \\
+    "email": "ava.mehta@northwind.dev",
+    "password": "your-password"
+  }'`,
+    response: `{
+  "accessToken": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "refreshToken": "rt_9f2c8b41ad6e4f07c3",
+  "tokenType": "Bearer",
+  "expiresIn": 900
+}`,
+  },
+  'refresh-token': {
+    title: 'Refresh token',
+    method: 'POST',
+    path: '/refresh-token',
+    description: 'Exchange a valid refresh token for a fresh access token.',
+    request: `curl -X POST ${BASE_URL}/refresh-token \\
   -H "Content-Type: application/json" \\
   -d '{
-    "refreshToken": "YOUR_REFRESH_TOKEN"
-  }'`
-    },
-    logout: {
-      title: 'Logout',
-      description: 'Invalidate the current session and revoke tokens.',
-      curl: `curl -X POST http://mudra.dimssu.com/mudra/auth/logout \\
+    "refreshToken": "rt_9f2c8b41ad6e4f07c3"
+  }'`,
+    response: `{
+  "accessToken": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "tokenType": "Bearer",
+  "expiresIn": 900
+}`,
+  },
+  logout: {
+    title: 'Logout',
+    method: 'POST',
+    path: '/logout',
+    description: 'Invalidate the current session and revoke its refresh token.',
+    request: `curl -X POST ${BASE_URL}/logout \\
   -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \\
-  -H "Content-Type: application/json"`
-    },
-    'verify-token': {
-      title: 'Verify Token',
-      description: 'Validate an access token and get user information.',
-      curl: `curl -X POST http://mudra.dimssu.com/mudra/auth/verify-token \\
+  -H "Content-Type: application/json"`,
+    response: `{
+  "revoked": true
+}`,
+  },
+  'verify-token': {
+    title: 'Verify token',
+    method: 'POST',
+    path: '/verify-token',
+    description: 'Validate an access token and return the associated user claims.',
+    request: `curl -X POST ${BASE_URL}/verify-token \\
   -H "Content-Type: application/json" \\
   -d '{
     "token": "YOUR_ACCESS_TOKEN"
-  }'`
-    }
+  }'`,
+    response: `{
+  "valid": true,
+  "sub": "usr_7Hd2bQ",
+  "email": "ava.mehta@northwind.dev",
+  "exp": 1781600000
+}`,
+  },
+};
+
+type ApiKey = keyof typeof ENDPOINTS;
+
+const Apis: React.FC = () => {
+  const [selected, setSelected] = useState<ApiKey>('register');
+  const [copiedBase, setCopiedBase] = useState(false);
+  const api = ENDPOINTS[selected];
+
+  const copyBase = () => {
+    navigator.clipboard.writeText(BASE_URL).then(() => {
+      setCopiedBase(true);
+      window.setTimeout(() => setCopiedBase(false), 1800);
+    });
   };
 
   return (
-    <div className={styles.overviewPage}>
-      <div className="container">
-        <section className={styles.hero}>
-          <h1>Mudra SSO Integration Guide</h1>
-          <p className={styles.subtitle}>
-            Seamlessly integrate Single Sign-On authentication into your applications
-          </p>
-        </section>
+    <div className={styles.page}>
+      <section className={styles.head}>
+        <Aurora intensity="soft" />
+        <div className={`container-wide ${styles.headInner}`}>
+          <Reveal>
+            <span className="eyebrow"><PiTerminalWindowFill /> API reference</span>
+          </Reveal>
+          <Reveal delay={0.05}>
+            <h1>Five endpoints. One integration.</h1>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p className={styles.sub}>
+              Every Mudra call is a JSON request over HTTPS. No SDK required, though one helps. Pick an
+              endpoint to see the request and the shape of the response.
+            </p>
+          </Reveal>
+          <Reveal delay={0.15}>
+            <div className={styles.baseUrl}>
+              <span className={styles.baseLabel}>BASE URL</span>
+              <code>{BASE_URL}</code>
+              <button onClick={copyBase} aria-label="Copy base URL">
+                {copiedBase ? <PiCheckBold /> : <PiCopyBold />}
+              </button>
+            </div>
+          </Reveal>
+        </div>
+      </section>
 
-        <section className="section">
-          <h2>What is Mudra SSO?</h2>
-          <p>
-            Mudra SSO is a secure, scalable Single Sign-On solution that allows your users to access multiple applications
-            with a single set of credentials. It supports various authentication protocols including OAuth 2.0, OpenID Connect,
-            and SAML 2.0.
-          </p>
-        </section>
-
-        {/* <section className="section">
-          <h2>Key Features</h2>
-          <div className={styles.featuresGrid}>
-            <div className={styles.featureCard}>
-              <h3>Multi-Protocol Support</h3>
-              <p>Integrate with OAuth 2.0, OpenID Connect, and SAML 2.0</p>
-            </div>
-            <div className={styles.featureCard}>
-              <h3>Customizable Flows</h3>
-              <p>Tailor the authentication experience to your application's needs</p>
-            </div>
-            <div className={styles.featureCard}>
-              <h3>Robust Security</h3>
-              <p>Enterprise-grade security with MFA, anomaly detection, and more</p>
-            </div>
-            <div className={styles.featureCard}>
-              <h3>User Management</h3>
-              <p>Comprehensive user lifecycle management capabilities</p>
-            </div>
-          </div>
-        </section> */}
-
-        <section className="section">
-          <h2>API Reference</h2>
-          <p>
-            Explore our API endpoints to integrate Mudra SSO into your application. 
-            Select an endpoint from the menu to see example requests.
-          </p>
-          
-          <div className={styles.apiContainer}>
-            <div className={styles.apiMenu}>
-              <h3>Endpoints</h3>
-              <ul>
-                {Object.entries(apiEndpoints).map(([key, api]) => (
-                  <li 
-                    key={key} 
-                    className={selectedApi === key ? styles.active : ''}
-                    onClick={() => setSelectedApi(key as ApiKey)}
-                  >
-                    {api.title}
+      <section className={styles.explorer}>
+        <div className={`container-wide ${styles.explorerGrid}`}>
+          <aside className={styles.menu} aria-label="Endpoints">
+            <p className={styles.menuLabel}>Endpoints</p>
+            <ul>
+              {(Object.keys(ENDPOINTS) as ApiKey[]).map((key) => {
+                const e = ENDPOINTS[key];
+                const active = selected === key;
+                return (
+                  <li key={key}>
+                    <button
+                      className={`${styles.menuItem} ${active ? styles.menuActive : ''}`}
+                      onClick={() => setSelected(key)}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="api-rail"
+                          className={styles.rail}
+                          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                        />
+                      )}
+                      <span className={styles.mMethod}>{e.method}</span>
+                      <span className={styles.mTitle}>{e.title}</span>
+                    </button>
                   </li>
-                ))}
-              </ul>
-            </div>
-            
-            <div className={styles.apiContent}>
-              <h3>{apiEndpoints[selectedApi].title}</h3>
-              <p>{apiEndpoints[selectedApi].description}</p>
-              <div className={styles.codeBlockContainer}>
-                <CodeBlock
-                  language="bash"
-                  title={`${apiEndpoints[selectedApi].title} API Request`}
-                  code={apiEndpoints[selectedApi].curl}
-                />
-                <button 
-                  className={styles.copyButton}
-                  onClick={() => handleCopy(apiEndpoints[selectedApi].curl, selectedApi)}
-                >
-                  {copySuccess === selectedApi ? 'Copied!' : 'Copy'}
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
+                );
+              })}
+            </ul>
+          </aside>
 
-        {/* <section className="section">
-          <h2>Next Steps</h2>
-          <p>
-            Ready to integrate Mudra SSO into your application? Check out our detailed integration guides:
-          </p>
-          <ul className={styles.nextStepsList}>
-            <li>
-              <a href="/integration">Step-by-Step Integration Guide</a>
-            </li>
-            <li>
-              <a href="/apis-playground">Try the API in our Interactive Playground</a>
-            </li>
-            <li>
-              <a href="/troubleshooting">Troubleshooting Common Issues</a>
-            </li>
-          </ul>
-        </section> */}
-      </div>
+          <div className={styles.content}>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={selected}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <div className={styles.endpointHead}>
+                  <span className={styles.method}>{api.method}</span>
+                  <code className={styles.endpointPath}>{api.path}</code>
+                </div>
+                <h2>{api.title}</h2>
+                <p className={styles.endpointDesc}>{api.description}</p>
+
+                <p className={styles.blockLabel}>Request</p>
+                <CodeBlock
+                  title={`${api.title} request`}
+                  language="bash"
+                  code={api.request}
+                  copyable
+                  showLineNumbers={false}
+                />
+
+                <p className={styles.blockLabel}>Response</p>
+                <CodeBlock
+                  title="200 OK"
+                  language="json"
+                  code={api.response}
+                  badge={<span className={styles.ok}>200</span>}
+                />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };
 
-export default Apis; 
+export default Apis;

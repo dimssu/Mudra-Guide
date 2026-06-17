@@ -1,52 +1,41 @@
 @use "sass:color";
 
-// Brand Colors
-$primary-color: #4a6cf7; // Mudra primary blue
-$secondary-color: #6c757d;
-$accent-color: #ff9f43;
-$success-color: #28a745;
-$warning-color: #ffc107;
-$danger-color: #dc3545;
-$info-color: #17a2b8;
+// ─────────────────────────────────────────────────────────────
+// Mudra - SCSS layer (definitions only, no CSS output).
+// Auto-injected into every module via vite additionalData.
+// Themeable color/radius/shadow/motion tokens live as CSS custom
+// properties in :root (see global.scss). SCSS vars below are for
+// things SCSS needs at compile time: breakpoints, spacing, fonts.
+// ─────────────────────────────────────────────────────────────
 
-// Neutral Colors
-$dark: #212529;
-$light: #f8f9fa;
-$white: #ffffff;
-$black: #000000;
-$gray-100: #f8f9fa;
-$gray-200: #e9ecef;
-$gray-300: #dee2e6;
-$gray-400: #ced4da;
-$gray-500: #adb5bd;
-$gray-600: #6c757d;
-$gray-700: #495057;
-$gray-800: #343a40;
-$gray-900: #212529;
+// Type stacks (also mirrored as CSS vars)
+$font-display: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+$font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+$font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Fira Code', 'Courier New', monospace;
 
-// Typography
-$font-family-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-$font-family-code: 'Fira Code', 'Courier New', monospace;
+// Brand anchor (preserved from original brand)
+$brand: #4a6cf7;
+$accent: #6d8bff;
 
-$font-size-base: 1rem;
-$font-size-sm: 0.875rem;
-$font-size-lg: 1.25rem;
-$font-size-xl: 1.5rem;
-$font-size-xxl: 2rem;
+// Cool near-black surfaces (dark theme reference values)
+$bg: #07080c;
+$surface: #0f1118;
+$surface-2: #161922;
+$text: #eef1f7;
+$text-2: #aeb6c6;
+$text-3: #828b9e;
 
-// Spacing
+// Spacing scale (8px rhythm)
 $spacing-xs: 0.25rem;
 $spacing-sm: 0.5rem;
 $spacing-md: 1rem;
 $spacing-lg: 1.5rem;
 $spacing-xl: 2rem;
+$spacing-2xl: 3rem;
+$spacing-3xl: 5rem;
+$spacing-4xl: 7.5rem;
+// legacy alias kept so any stray reference still compiles
 $spacing-xxl: 3rem;
-
-// Border Radius
-$border-radius-sm: 0.25rem;
-$border-radius: 0.375rem;
-$border-radius-lg: 0.5rem;
-$border-radius-xl: 1rem;
 
 // Breakpoints
 $breakpoint-xs: 0;
@@ -56,22 +45,26 @@ $breakpoint-lg: 992px;
 $breakpoint-xl: 1200px;
 $breakpoint-xxl: 1400px;
 
-// Z-index
-$z-index-dropdown: 1000;
-$z-index-sticky: 1020;
-$z-index-fixed: 1030;
-$z-index-modal-backdrop: 1040;
-$z-index-modal: 1050;
-$z-index-popover: 1060;
-$z-index-tooltip: 1070;
+// Container
+$container: 1200px;
+$container-wide: 1320px;
 
-// Transitions
-$transition-base: all 0.2s ease-in-out;
-
-@function darken($color, $amount) {
-  @return color.scale($color, $lightness: -$amount);
+// ── Mixins ───────────────────────────────────────────────────
+@mixin focus-ring {
+  outline: none;
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: var(--r-sm);
+  }
 }
 
-@function lighten($color, $amount) {
-  @return color.scale($color, $lightness: $amount);
-} 
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+// Legacy color helpers retained for safety (unused by new modules)
+@function darken($c, $amount) { @return color.scale($c, $lightness: -$amount); }
+@function lighten($c, $amount) { @return color.scale($c, $lightness: $amount); }

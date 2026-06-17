@@ -1,64 +1,146 @@
 .header {
-  background-color: $white;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  padding: $spacing-md 0;
   position: sticky;
   top: 0;
-  z-index: $z-index-sticky;
+  z-index: var(--z-header);
+  transition: background var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out),
+    backdrop-filter var(--dur-2) var(--ease-out);
+  border-bottom: 1px solid transparent;
 }
 
-.container {
+.scrolled {
+  background: var(--surface-glass);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border-bottom-color: var(--border);
+}
+
+.bar {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 $spacing-md;
+  justify-content: space-between;
+  height: 68px;
 }
 
 .logo {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: $spacing-sm;
-  font-weight: 600;
-  font-size: $font-size-lg;
-  color: $gray-900;
-  
+  gap: 0.6rem;
+  color: var(--text);
+
   img {
-    height: 32px;
+    border-radius: 8px;
+    box-shadow: 0 6px 18px var(--accent-glow);
   }
-  
-  span {
-    color: $primary-color;
-  }
+  &:hover { color: var(--text); }
 }
+
+.word {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.12rem;
+  letter-spacing: -0.02em;
+}
+.dim { color: var(--text-3); margin-left: 0.12em; }
 
 .nav {
   display: flex;
-  gap: $spacing-lg;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.02);
+
+  @media (max-width: $breakpoint-lg) { display: none; }
 }
 
-.navLink {
-  color: $gray-700;
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.95rem;
+  border-radius: var(--r-pill);
+  font-size: 0.9rem;
   font-weight: 500;
-  
-  &:hover {
-    color: $primary-color;
-  }
-  
-  &.active {
-    color: $primary-color;
+  color: var(--text-3);
+  transition: color var(--dur-1) var(--ease-out);
+
+  &:hover { color: var(--text); }
+  &.active { color: var(--text); }
+}
+
+.linkLabel { position: relative; z-index: 1; }
+
+.pill {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-pill);
+  background: var(--accent-soft-2);
+  border: 1px solid var(--accent-line);
+  z-index: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  // nested for specificity over global .btn (equal-specificity clash otherwise)
+  .ghBtn {
+    padding: 0.55rem 1rem;
+    font-size: 0.88rem;
+    @media (max-width: $breakpoint-lg) { display: none; }
   }
 }
 
-@media (max-width: $breakpoint-md) {
-  .container {
-    flex-direction: column;
-    gap: $spacing-md;
-  }
-  
-  .nav {
-    width: 100%;
-    justify-content: space-between;
-  }
-} 
+.menuBtn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 1.2rem;
+  transition: border-color var(--dur-1) var(--ease-out);
+  &:hover { border-color: var(--accent-line); }
+
+  @media (max-width: $breakpoint-lg) { display: inline-flex; }
+}
+
+.mobilePanel {
+  display: none;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 1.15rem 1.15rem;
+  background: var(--surface-glass);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid var(--border);
+
+  @media (max-width: $breakpoint-lg) { display: flex; }
+}
+
+.mobileLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  border-radius: var(--r);
+  color: var(--text-2);
+  font-weight: 500;
+  border: 1px solid transparent;
+
+  svg { color: var(--text-3); }
+  &:hover { background: var(--surface-2); color: var(--text); }
+}
+
+.mobileActive {
+  color: var(--text);
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  svg { color: var(--accent); }
+}
